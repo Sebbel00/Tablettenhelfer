@@ -8,11 +8,16 @@
 </head>
 <body>
   <main>
-    <h1>💊 Tablettenhelfer</h1>
+    <header class="kopf">
+      <h1>💊 Tablettenhelfer</h1>
+      <button id="abmelden" class="klein grau" hidden>Abmelden</button>
+    </header>
+
+    <p id="laden">Lädt …</p>
 
     <!-- Anmeldung -->
     <section id="login-bereich" hidden>
-      <form id="login-form">
+      <form id="login-form" class="spalte">
         <label>E-Mail
           <input type="email" id="email" autocomplete="username" required>
         </label>
@@ -24,15 +29,120 @@
       <p id="login-fehler" class="fehler"></p>
     </section>
 
-    <!-- Nach der Anmeldung -->
+    <!-- App -->
     <section id="app-bereich" hidden>
-      <p>Angemeldet als <strong id="nutzer-email"></strong></p>
-      <p id="status">Verbindung wird geprüft …</p>
-      <button id="abmelden">Abmelden</button>
-    </section>
+      <p id="status" class="hinweis"></p>
 
-    <p id="laden">Lädt …</p>
+      <div class="zeile zwischen">
+        <h2>Medikamente</h2>
+        <button id="med-neu">+ Neu</button>
+      </div>
+      <div id="med-liste"></div>
+
+      <details id="med-inaktiv-box" hidden>
+        <summary>Abgesetzte Medikamente</summary>
+        <div id="med-inaktiv"></div>
+      </details>
+    </section>
   </main>
+
+  <!-- Dialog: Medikament anlegen / bearbeiten -->
+  <dialog id="med-dialog">
+    <form id="med-form" class="spalte">
+      <h3 id="med-dialog-titel">Medikament</h3>
+
+      <label>Name
+        <input name="name" required placeholder="z. B. Pregabalin">
+      </label>
+      <div class="zeile">
+        <label>Stärke
+          <input name="staerke" placeholder="z. B. 75 mg">
+        </label>
+        <label>Form
+          <select name="form">
+            <option>Tablette</option>
+            <option>Kapsel</option>
+            <option>Tropfen</option>
+            <option>Beutel</option>
+            <option>Sonstiges</option>
+          </select>
+        </label>
+      </div>
+
+      <label>Art
+        <select name="art" id="med-art">
+          <option value="dauer">Dauermedikation</option>
+          <option value="bedarf">Bedarfsmedikation</option>
+        </select>
+      </label>
+
+      <fieldset id="feld-dauer">
+        <legend>Einnahmeplan (Stück je Uhrzeit)</legend>
+        <div id="plan-felder" class="zeile"></div>
+        <label>Rhythmus
+          <select name="rhythmus" id="med-rhythmus">
+            <option value="taeglich">Täglich</option>
+            <option value="wochentage">Nur an bestimmten Wochentagen</option>
+          </select>
+        </label>
+        <div id="wochentage" class="zeile wochentage" hidden></div>
+      </fieldset>
+
+      <fieldset id="feld-bedarf" hidden>
+        <legend>Grenzen (selbst eingetragen, z. B. nach Absprache mit dem Arzt)</legend>
+        <div class="zeile">
+          <label>Mindestabstand (Std.)
+            <input name="mindestabstandStd" type="number" min="0" step="0.5">
+          </label>
+          <label>Tageshöchstmenge (Stück)
+            <input name="tageshoechstmenge" type="number" min="0" step="0.5">
+          </label>
+        </div>
+      </fieldset>
+
+      <label>Bestandswarnung ab (Stück)
+        <input name="warnSchwelle" type="number" min="0" step="1" value="20">
+      </label>
+
+      <label>Notiz
+        <input name="notiz" placeholder="optional">
+      </label>
+
+      <label class="check">
+        <input type="checkbox" name="aktiv" checked> Aktiv (abgewählt = abgesetzt, Verlauf bleibt erhalten)
+      </label>
+
+      <p class="fehler" id="med-fehler"></p>
+      <div class="zeile zwischen">
+        <button type="button" class="grau" data-schliessen>Abbrechen</button>
+        <button type="submit">Speichern</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Dialog: Bestand buchen -->
+  <dialog id="buch-dialog">
+    <form id="buch-form" class="spalte">
+      <h3 id="buch-titel">Bestand</h3>
+      <p id="buch-info" class="hinweis"></p>
+
+      <label id="buch-menge-label">Anzahl Stück
+        <input name="menge" type="number" min="0" step="0.5" required>
+      </label>
+      <label>Datum
+        <input name="datum" type="date" required>
+      </label>
+      <label>Notiz
+        <input name="notiz" id="buch-notiz" placeholder="z. B. Rezept Dr. X, N3">
+      </label>
+
+      <p class="fehler" id="buch-fehler"></p>
+      <div class="zeile zwischen">
+        <button type="button" class="grau" data-schliessen>Abbrechen</button>
+        <button type="submit">Buchen</button>
+      </div>
+    </form>
+  </dialog>
 
   <script type="module" src="js/app.js"></script>
 </body>
