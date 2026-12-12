@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Eigentümer = der angemeldete Nutzer, dem die Daten gehören
+    function istEigentuemer(pid) {
+      return request.auth != null && request.auth.uid == pid;
+    }
+
+    // Leser = z. B. Arzt, dessen UID im Feld "leser" des Patientendokuments steht
+    function istLeser(pid) {
+      return request.auth != null
+        && request.auth.uid in get(/databases/$(database)/documents/patients/$(pid)).data.leser;
+    }
+
+    match /patients/{pid} {
+      allow read: if istEigentuemer(pid) || istLeser(pid);
+      allow write: if istEigentuemer(pid);
+
+      // Alle Unterbereiche: medikamente, einnahmen, bestandsbuchungen, symptome, befunde, einstellungen
+      match /{bereich}/{eintrag} {
+        allow read: if istEigentuemer(pid) || istLeser(pid);
+        allow write: if istEigentuemer(pid);
+      }
+    }
+
+    // Alles andere ist gesperrt
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
